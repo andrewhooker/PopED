@@ -335,13 +335,17 @@ plot_efficiency_of_windows <- function(poped.db,
   }
   
   if(parallel){
+    if (!is.null(seed)) {
+      old_kind <- RNGkind()
+      on.exit(RNGkind(old_kind[1], old_kind[2], old_kind[3]), add = TRUE)
+    }
     parallel <- start_parallel(parallel,
                                seed=seed,
                                #parallel_type=parallel_type,
                                #num_cores=num_cores,
                                #mrgsolve_model=mrgsolve_model,
                                ...) 
-    on.exit(if(parallel && (attr(parallel,"type")=="snow")) parallel::stopCluster(attr(parallel,"cluster")))
+    on.exit(if(parallel && (attr(parallel,"type")=="snow")) parallel::stopCluster(attr(parallel,"cluster")), add = TRUE)
   }  
   
   it_seq <- 1:iNumSimulations

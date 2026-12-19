@@ -130,13 +130,17 @@ optim_ARS <- function(par,
   
   # parallelization
   if(parallel){
+    if (!is.null(seed)) {
+      old_kind <- RNGkind()
+      on.exit(RNGkind(old_kind[1], old_kind[2], old_kind[3]), add = TRUE)
+    }
     parallel <- start_parallel(parallel,seed=seed,
                                parallel_type=parallel_type,
                                num_cores=num_cores,
                                mrgsolve_model=mrgsolve_model,
                                ...) 
     on.exit(if(parallel && (attr(parallel,"type")=="snow")) 
-      parallel::stopCluster(attr(parallel,"cluster")))
+      parallel::stopCluster(attr(parallel,"cluster")), add = TRUE)
   }  
   iter_chunk = NULL
   if(is.null(iter_chunk)) if(parallel) iter_chunk <- attr(parallel,"cores") else iter_chunk <- 1
