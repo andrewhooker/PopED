@@ -228,3 +228,64 @@ test_that("Shrinkage evaluation works", {
 
   
 })
+
+test_that("evaluate_fim_map example and groupsize invariance work", {
+  source("examples_fcn_doc/warfarin_basic.R", local = TRUE)
+  fim_map_res <- source("examples_fcn_doc/examples_evaluate_fim_map.R", local = TRUE)$value
+
+  expect_true("fim_map" %in% names(fim_map_res))
+  expect_false("type" %in% names(fim_map_res))
+  expect_true(is.matrix(fim_map_res$fim_map[[1]]))
+  expect_equal(dim(fim_map_res$fim_map[[1]]), c(3, 3))
+
+  for (gs in list(1, 0, 0.5)) {
+    poped.db_gs <- create.poped.database(
+      ff_fun = ff.PK.1.comp.oral.sd.CL,
+      fg_fun = sfg,
+      fError_fun = feps.prop,
+      bpop = c(CL = 0.15, V = 8, KA = 1.0, Favail = 1),
+      notfixed_bpop = c(1, 1, 1, 0),
+      d = c(CL = 0.07, V = 0.02, KA = 0.6),
+      sigma = c(prop = 0.01),
+      groupsize = gs,
+      xt = c(0.5, 1, 2, 6, 24, 36, 72, 120),
+      a = c(DOSE = 70)
+    )
+    expect_equal(evaluate_fim_map(poped.db_gs), fim_map_res)
+  }
+
+  poped.db_m2_a <- create.poped.database(
+    ff_fun = ff.PK.1.comp.oral.sd.CL,
+    fg_fun = sfg,
+    fError_fun = feps.prop,
+    bpop = c(CL = 0.15, V = 8, KA = 1.0, Favail = 1),
+    notfixed_bpop = c(1, 1, 1, 0),
+    d = c(CL = 0.07, V = 0.02, KA = 0.6),
+    sigma = c(prop = 0.01),
+    m = 2,
+    groupsize = c(0, 50),
+    xt = c(0.5, 1, 2, 6, 24, 36, 72, 120),
+    a = list(c(DOSE = 70), c(DOSE = 140))
+  )
+  poped.db_m2_b <- create.poped.database(
+    ff_fun = ff.PK.1.comp.oral.sd.CL,
+    fg_fun = sfg,
+    fError_fun = feps.prop,
+    bpop = c(CL = 0.15, V = 8, KA = 1.0, Favail = 1),
+    notfixed_bpop = c(1, 1, 1, 0),
+    d = c(CL = 0.07, V = 0.02, KA = 0.6),
+    sigma = c(prop = 0.01),
+    m = 2,
+    groupsize = c(10, 20),
+    xt = c(0.5, 1, 2, 6, 24, 36, 72, 120),
+    a = list(c(DOSE = 70), c(DOSE = 140))
+  )
+  expect_equal(evaluate_fim_map(poped.db_m2_a), evaluate_fim_map(poped.db_m2_b))
+
+  rd_path <- file.path("..", "..", "man", "evaluate_fim_map.Rd")
+  if (file.exists(rd_path)) {
+    ex_lines <- capture.output(tools::Rd2ex(rd_path, out = ""))
+    expect_true(any(grepl("evaluate_fim_map\\(", ex_lines)))
+    expect_false(any(grepl("shrinkage\\(", ex_lines)))
+  }
+})

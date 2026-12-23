@@ -4,6 +4,10 @@
 #' individual parameters of a population model based on 
 #' Maximum A Posteriori (MAP) estimation of the empirical Bayes estimates (EBEs) in a population model 
 #'
+#' @details Calculations are performed for a single individual in each design
+#'   group (internally setting \code{groupsize = 1}), so \code{groupsize} in
+#'   \code{poped.db} does not affect the result.
+#'
 #' @param poped.db A PopED database
 #' @param num_sim_ids If \code{use_mc=TRUE}, how many individuals should be
 #'   simulated to make the computations.
@@ -18,7 +22,7 @@
 #' @export
 #'
 #' @example tests/testthat/examples_fcn_doc/warfarin_basic.R
-#' @example tests/testthat/examples_fcn_doc/examples_shrinkage.R
+#' @example tests/testthat/examples_fcn_doc/examples_evaluate_fim_map.R
 #' @references \enumerate{ 
 #'   \item Combes, F. P., Retout, S.,
 #'   Frey, N., & Mentre, F. (2013). Prediction of shrinkage of individual
@@ -85,7 +89,9 @@ evaluate_fim_map <- function(poped.db,
                                        notfixed_sigma = c(rep(0,largest_eps)),
                                        groupsize=1,
                                        mingroupsize = 1,
-                                       mintotgroupsize = 1)
+                                       maxgroupsize = 1,
+                                       mintotgroupsize = 1,
+                                       maxtotgroupsize = poped.db$design$m)
   
   # Compute FIM_map 
   fulld = getfulld(poped.db$parameters$d[notfixed_d_new,2,drop=F],poped.db$parameters$covd)
