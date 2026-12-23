@@ -36,6 +36,11 @@ Computation of the Bayesian Fisher information matrix for
 individual parameters of a population model based on 
 Maximum A Posteriori (MAP) estimation of the empirical Bayes estimates (EBEs) in a population model
 }
+\details{
+Calculations are performed for a single individual in each design
+  group (internally setting \code{groupsize = 1}), so \code{groupsize} in
+  \code{poped.db} does not affect the result.
+}
 \examples{
 library(PopED)
 
@@ -80,9 +85,7 @@ poped.db <- create.poped.database(ff_fun=ff.PK.1.comp.oral.sd.CL,
 ## (warfarin example)
 #####################################
 
-shrinkage(poped.db)
-
-
+evaluate_fim_map(poped.db)
 }
 \references{
 \enumerate{ 
